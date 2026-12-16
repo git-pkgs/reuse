@@ -154,6 +154,21 @@ func TestProjectSidecarDep5Aggregate(t *testing.T) {
 	assertSlice(t, info.LicenseExpressions, []string{"Apache-2.0", "MIT"})
 }
 
+func TestProjectDep5AggregateKeepsContributors(t *testing.T) {
+	root := setupFakeProject(t, "dep5")
+	mkfile(t, root, "src/contrib.go", "// SPDX-FileContributor: Alice\n")
+	project, err := OpenProject(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := project.ReuseInfoOf(filepath.Join("src", "contrib.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertSlice(t, info.LicenseExpressions, []string{"MIT"})
+	assertSlice(t, info.Contributors, []string{"Alice"})
+}
+
 func TestProjectResultStorage(t *testing.T) {
 	root := t.TempDir()
 	mkfile(t, root, "REUSE.toml", annotation("*.go", "closest", "MIT", "2024 Author"))

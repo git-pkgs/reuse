@@ -162,9 +162,6 @@ func (p *Project) ReuseInfoOf(path string) (ReuseInfo, error) {
 		dep5Info, ok := p.Dep5.ReuseInfoOf(path)
 		if ok {
 			dep5Info.SourcePath = ".reuse/dep5"
-			if fileInfo.IsEmpty() {
-				return dep5Info, nil
-			}
 			fileInfo = mergeReuseInfo(fileInfo, dep5Info)
 		}
 	}
